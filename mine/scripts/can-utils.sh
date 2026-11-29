@@ -24,7 +24,7 @@ FORCE="NO"
 MYDIR="${CWD}/src"
 
 # GNOME Git repositories:
-GNOMEGITURI="https://github.com/linux-can/can-utils"
+GNOMEGITURI="https://github.com/linux-can/"
 
 # Default list of modules to checkout:
 DEFMODS="can-utils"
