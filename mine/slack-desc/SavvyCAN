@@ -1,0 +1,20 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.
+# Line up the first '|' above the ':' following the base package name, and
+# the '|' on the right side marks the last column you can put a character in.
+# You must make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' in order to make the text easier
+# to read.
+
+        |-----handy-ruler------------------------------------------------------|
+SavvyCAN: SavvyCAN (CAN bus reverse engineering and capture tool)
+SavvyCAN:
+SavvyCAN: SavvyCAN is a Qt-based graphical tool for capturing, viewing,
+SavvyCAN: filtering, and reverse engineering CAN bus traffic. It can talk to
+SavvyCAN: hardware via GVRET and SocketCAN devices, load and save many log
+SavvyCAN: formats, graph signals, and build DBC definitions.
+SavvyCAN:
+SavvyCAN: Written by Collin Kidder.
+SavvyCAN:
+SavvyCAN: Homepage: https://github.com/collin80/SavvyCAN
+SavvyCAN:
