@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.
+# Line up the first '|' above the ':' following the base package name, and
+# the '|' on the right side marks the last column you can put a character in.
+# You must make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+               |-----handy-ruler------------------------------------------------------|
+localed-desktop: localed-desktop (desktop integration for localed)
+localed-desktop:
+localed-desktop: D-Bus activation, polkit policy and desktop integration files
+localed-desktop: for localed, a Slackware-native implementation of the
+localed-desktop: org.freedesktop.locale1 interface for systems running without
+localed-desktop: systemd (elogind).
+localed-desktop:
+localed-desktop: Lets desktop environments and settings tools read and change
+localed-desktop: the system locale and keyboard layout over D-Bus.
+localed-desktop:
+localed-desktop: Requires: localed
