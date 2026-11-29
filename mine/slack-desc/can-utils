@@ -1,0 +1,21 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.
+# Line up the first '|' above the ':' following the base package name, and
+# the '|' on the right side marks the last column you can put a character in.
+# You must make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' in order to make the text easier
+# to read.
+
+          |-----handy-ruler------------------------------------------------------|
+can-utils: can-utils (SocketCAN userspace utilities)
+can-utils:
+can-utils: CAN is a message-based network protocol designed for vehicles
+can-utils: originally created by Robert Bosch GmbH. SocketCAN is a set of open
+can-utils: source CAN drivers and a networking stack contributed by Volkswagen
+can-utils: Research to the Linux kernel.
+can-utils:
+can-utils: This package contains some user space utilities for the Linux
+can-utils: SocketCAN subsystem.
+can-utils:
+can-utils: Homepage: https://github.com/linux-can/can-utils
+can-utils:
