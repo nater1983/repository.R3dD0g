@@ -31,7 +31,7 @@ DEFMODS="SavvyCAN"
 
 # Preferred branch to check out from if it exists (HEAD otherwise):
 #DEFBRANCH="master"
-DEFBRANCH="main"
+DEFBRANCH="QT6WIP"
 
 # Shrink the tarball by removing git repository metadata:
 SHRINK="YES"
