@@ -5,6 +5,7 @@ telegram
 hostnamed
 timedated
 localed
+localed-desktop
 homed
 elogind
 sourcegit
