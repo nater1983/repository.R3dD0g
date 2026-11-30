@@ -8,3 +8,7 @@ install -Dm0644 examples/debmirror.conf $PKG/etc/debmirror.conf.new
 # generate a man page
 mkdir -p $PKG/usr/man/man1
 pod2man debmirror | gzip -9 > $PKG/usr/man/man1/debmirror.1.gz
+
+install -vDm 0644 debian/NEWS -t $PKG/usr/doc/${PKGNAME}-${MODULAR_PACKAGE_VERSION}
+install -vDm 0644 doc/design.txt -t $PKG/usr/doc/${PKGNAME}-${MODULAR_PACKAGE_VERSION}
+
