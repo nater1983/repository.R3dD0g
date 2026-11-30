@@ -1,0 +1,8 @@
+export CARGO_HOME=$TMP/cargo-home
+export CARGO_TARGET_DIR=$TMP/cargo-target
+rm -rf $CARGO_HOME $CARGO_TARGET_DIR
+
+cargo install tauri-cli --version "=$MODULAR_PACKAGE_VERSION" --locked --root $PKG/usr
+
+# cargo metadata files, not wanted in the package
+rm -f $PKG/usr/.crates.toml $PKG/usr/.crates2.json
