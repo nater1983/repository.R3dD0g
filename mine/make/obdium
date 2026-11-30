@@ -1,10 +1,7 @@
-#export CARGO_HOME=$TMP/cargo-home
-#export CARGO_TARGET_DIR=backend/target
-
 # --no-bundle: skip deb/rpm/appimage, we only want the binary
 cargo tauri build --no-bundle
 
-#install -Dm0755 backend/target/release/$PKGNAME $PKG/usr/bin/$PKGNAME
+install -Dm0755 backend/target/release/$PKGNAME $PKG/usr/bin/$PKGNAME
 
 # VIN decoder / demo data, if the app ships it outside the binary
 if [ -d backend/data ]; then
