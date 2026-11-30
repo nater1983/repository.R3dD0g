@@ -2,3 +2,5 @@ can-utils
 sync3flash
 SavvyCAN
 obdautodoctor
+tauri-cli
+obdium
