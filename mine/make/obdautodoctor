@@ -1,4 +1,4 @@
 install -vDm 0755 obdautodoctor/obdautodoctor -t $PKG/usr/bin
 install -vDm 0644 obdautodoctor/obdautodoctor.desktop -t $PKG/usr/share/applications
-install -vDm 0644 obdautodoctor/obdautodoctor.png $PKG/usr/share/pixmaps
+install -vDm 0644 obdautodoctor/obdautodoctor.png -t $PKG/usr/share/pixmaps
 install -vDm 0644 obdautodoctor/*.txt -t $PKG/usr/doc/${PKGNAME}-${MODULAR_PACKAGE_VERSION}
