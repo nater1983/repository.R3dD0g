@@ -1,2 +1,2 @@
-install -Dm0644 "$CWD/pre-install/obdium/code-descriptions.sqlite" backend/data/code-descriptions.sqlite
-install -Dm0644 "$CWD/pre-install/obdium/model-pids.sqlite" backend/data/model-pids.sqlite
+install -Dvm0644 "$CWD/pre-install/obdium/code-descriptions.sqlite" backend/data/code-descriptions.sqlite
+install -Dvm0644 "$CWD/pre-install/obdium/model-pids.sqlite" backend/data/model-pids.sqlite
