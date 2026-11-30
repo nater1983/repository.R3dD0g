@@ -1,0 +1,5 @@
+install -vDm 0755 $CWD/post-install/debmirror/mint.sh -t $PKG/sbin
+# This is the trustedkeys for Linux Mint
+mkdir -p $PKG/usr/share/debmirror
+zcat $CWD/post-install/debmirror/trustedkeys.kbx.gz > $PKG/usr/share/debmirror/trustedkeys.kbx
+chmod 0644 $PKG/usr/share/debmirror/trustedkeys.kbx
