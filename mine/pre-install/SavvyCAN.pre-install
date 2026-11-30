@@ -1,0 +1,2 @@
+sed -i 's|set(PREFIX "/usr/local")|set(PREFIX "${CMAKE_INSTALL_PREFIX}")|' CMakeLists.txt
+sed -i '/^install(TARGETS SavvyCAN$/,/^)$/d' CMakeLists.txt
