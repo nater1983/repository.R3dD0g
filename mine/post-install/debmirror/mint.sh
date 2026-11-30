@@ -1,5 +1,5 @@
 #!/bin/bash
-export GNUPGHOME=/usr/share/debmirror
+keyring=/usr/share/debmirror/mint-trustedkeys.kbx
 arch=amd64,i386
 #section=main,upstream,import,backport
 section=main,upstream,import,backport,romeo,universe,multiverse
@@ -30,7 +30,8 @@ debmirror       -a $arch \
                 -h $server \
                 -d $release \
                 -r $inPath \
-               --progress \
+                --keyring=$keyring \
+                --progress \
                 --method=$proto \
                 $outPath
 lftp -c "mirror --parallel=4 --verbose --continue --only-newer http://$server/db $outPath/db"
