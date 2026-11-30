@@ -1,0 +1,2 @@
+cp -av $PKG/usr/local/* $PKG/usr
+rm -fr $PKG/usr/local
