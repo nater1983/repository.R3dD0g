@@ -1,0 +1,10 @@
+install -Dm0755 debmirror $PKG/usr/bin/debmirror
+
+# Upstream leaves a stale version string, Debian replaces it at build time
+sed -i "s/^\(our \$version=\).*/\1\"$MODULAR_PACKAGE_VERSION\";/" $PKG/usr/bin/debmirror
+
+install -Dm0644 examples/debmirror.conf $PKG/etc/debmirror.conf.new
+
+# generate a man page
+mkdir -p $PKG/usr/man/man1
+pod2man debmirror | gzip -9 > $PKG/usr/man/man1/debmirror.1.gz
