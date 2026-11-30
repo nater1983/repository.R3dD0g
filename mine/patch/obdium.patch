@@ -1,0 +1,2 @@
+patch -Np1 -i $CWD/patch/obdium/obdium-current.patch || { touch ${SLACK_MINE_BUILD_DIR}/${PKGNAME}.failed ; continue ; }
+patch -Np1 -i $CWD/patch/obdium/ai.patch || { touch ${SLACK_MINE_BUILD_DIR}/${PKGNAME}.failed ; continue ; }
