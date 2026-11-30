@@ -1,0 +1,41 @@
+export CARGO_HOME=$TMP/cargo-home
+export CARGO_TARGET_DIR=$TMP/$PRGNAM-$VERSION/backend/target
+
+# --no-bundle: skip deb/rpm/appimage, we only want the binary
+cargo tauri build --no-bundle
+
+install -Dm0755 backend/target/release/$PRGNAM $PKG/usr/bin/$PRGNAM
+
+# VIN decoder / demo data, if the app ships it outside the binary
+if [ -d backend/data ]; then
+  mkdir -p $PKG/usr/share/$PRGNAM
+  cp -a backend/data $PKG/usr/share/$PRGNAM/
+fi
+
+# icon
+if [ -f backend/icons/128x128.png ]; then
+  install -Dm0644 backend/icons/128x128.png \
+    $PKG/usr/share/icons/hicolor/128x128/apps/$PRGNAM.png
+fi
+
+mkdir -p $PKG/usr/share/applications
+cat > $PKG/usr/share/applications/$PRGNAM.desktop <<EOF
+[Desktop Entry]
+Name=OBDium
+Comment=OBD-II vehicle diagnostics
+Exec=$PRGNAM
+Icon=$PRGNAM
+Terminal=false
+Type=Application
+Categories=Utility;Development;
+EOF
+
+mkdir -p $PKG/install
+cat > $PKG/install/doinst.sh <<'EOF'
+if [ -x /usr/bin/update-desktop-database ]; then
+  /usr/bin/update-desktop-database -q usr/share/applications >/dev/null 2>&1
+fi
+if [ -x /usr/bin/gtk-update-icon-cache ]; then
+  /usr/bin/gtk-update-icon-cache -q -f usr/share/icons/hicolor >/dev/null 2>&1
+fi
+EOF
