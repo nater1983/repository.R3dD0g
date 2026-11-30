@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.
+# Line up the first '|' above the ':' following the base package name, and
+# the '|' on the right side marks the last column you can put a character in.
+# You must make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+              |-----handy-ruler------------------------------------------------------|
+obdautodoctor: OBD Auto Doctor (OBD-II vehicle diagnostics)
+obdautodoctor:
+obdautodoctor: Reads and clears fault codes (DTCs) and shows live sensor data,
+obdautodoctor: freeze frame data and vehicle info over OBD-II. Works with
+obdautodoctor: ELM327-compatible USB, Bluetooth and WiFi adapters.
+obdautodoctor:
+obdautodoctor: Proprietary, closed-source software (binary repackage).
+obdautodoctor:
+obdautodoctor: Homepage: http://www.obdautodoctor.com/
+obdautodoctor:
+obdautodoctor:
