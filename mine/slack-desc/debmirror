@@ -1,0 +1,19 @@
+# HOW TO EDIT THIS FILE:
+# The "handy ruler" below makes it easier to edit a package description.
+# Line up the first '|' above the ':' following the base package name, and
+# the '|' on the right side marks the last column you can put a character in.
+# You must make exactly 11 lines for the formatting to be correct.  It's also
+# customary to leave one space after the ':' except on otherwise blank lines.
+
+         |-----handy-ruler------------------------------------------------------|
+debmirror: debmirror (Debian partial mirror script)
+debmirror:
+debmirror: debmirror creates and updates a partial or full mirror of a
+debmirror: Debian-style apt repository. It supports ftp, http, https and
+debmirror: rsync transports, verifies Release file GPG signatures, and
+debmirror: handles package pools, pdiffs, and translation/DEP-11 files.
+debmirror: Works for Debian, Ubuntu, Linux Mint and similar repositories.
+debmirror:
+debmirror: Homepage: https://tracker.debian.org/pkg/debmirror
+debmirror:
+debmirror:
