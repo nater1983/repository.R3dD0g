@@ -13,7 +13,7 @@ obdium: readiness status, and decodes VINs offline. It also has a demo
 obdium: mode that replays recorded data without a vehicle.
 obdium:
 obdium: Homepage: https://github.com/provrb/obdium
+obdium: AI Patch: https://github.com/mpaydar/obdium
 obdium:
 obdium: Grant Dialout Access. Add your user to the dialout group with
 obdium: sudo usermod -aG dialout $USER.
-obdium
