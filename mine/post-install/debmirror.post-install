@@ -1,4 +1,5 @@
 install -vDm 0755 $CWD/post-install/debmirror/mint.sh -t $PKG/sbin
+install -vDm 0755 $CWD/post-install/debmirror/ubuntu.sh -t $PKG/sbin
 mkdir -p $PKG/usr/share/debmirror
 
 # Linux Mint
