@@ -14,3 +14,5 @@ install -vDm 0644 $CWD/post-install/dwm/dwm.png -t $PKG/usr/share/pixmaps
 mv $PKG/usr/bin/dwm $PKG/usr/bin/dwm-bin
 strip --strip-unneeded $PKG/usr/bin/dwm-bin
 install -vDm 0755 $CWD/post-install/dwm/dwm -t $PKG/usr/bin
+mkdir -p "$PKG/usr/doc/${PKGNAME}-${MODULAR_PACKAGE_VERSION}/laptop"
+tar xvf "$CWD/post-install/dwm/dwm-laptop.txz" -C "$PKG/usr/doc/${PKGNAME}-${MODULAR_PACKAGE_VERSION}/laptop"
