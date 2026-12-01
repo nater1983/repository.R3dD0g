@@ -20,8 +20,8 @@ cat > $PKG/usr/share/applications/$PKGNAME.desktop <<EOF
 [Desktop Entry]
 Name=OBDium
 Comment=OBD-II vehicle diagnostics
-Exec=$PRGNAM
-Icon=$PRGNAM
+Exec=$PKGNAME
+Icon=$PKGNAME
 Terminal=false
 Type=Application
 Categories=Utility;Development;
