@@ -1714,7 +1714,7 @@ index 5f54649c..2832868d 100644
  };
  use obdium::{
      vin::{vpic_db_path, APP_DATA_DIR},
-@@ -44,47 +46,67 @@ use xz2::read::XzDecoder;
+@@ -44,47 +46,67 @@
  fn try_load_vpic_database(
      window: &Arc<WebviewWindow>,
      db_path: PathBuf,
@@ -1811,7 +1811,7 @@ index 5f54649c..2832868d 100644
      }
  
      Ok(())
-@@ -109,12 +131,12 @@ fn connect_obd(window: &WebviewWindow, port: String, baud_rate: u32, protocol: u
+@@ -109,12 +131,12 @@
              let band = obd.serial_port_baud_rate().unwrap_or_default();
              let port = obd.serial_port_name().unwrap_or_default();
  
@@ -1830,7 +1830,7 @@ index 5f54649c..2832868d 100644
  
              Some(obd)
          }
-@@ -145,10 +167,22 @@ fn main() {
+@@ -145,22 +167,25 @@
              APP_DATA_DIR.get_or_init(|| app_data_dir.clone());
              std::fs::create_dir_all(&app_data_dir)?;
              let db_path = vpic_db_path().unwrap();
@@ -1838,24 +1838,37 @@ index 5f54649c..2832868d 100644
 +            let mut xz_candidates: Vec<PathBuf> = Vec::new();
 +            if let Ok(p) = app
                  .path()
-                 .resolve("data/vpic.sqlite.xz", tauri::path::BaseDirectory::Resource)
--                .unwrap();
+-                .resolve("data/vpic.sqlite.xz", tauri::path::BaseDirectory::Resource)?;
+-
++                .resolve("data/vpic.sqlite.xz", tauri::path::BaseDirectory::Resource)
 +            {
 +                xz_candidates.push(p);
 +            }
+             // Linux distribution packages may install data under /usr/share.
+             #[cfg(target_os = "linux")]
+-            let xz_path = if xz_path.is_file() {
+-                xz_path
+-            } else {
+-                let fallback = PathBuf::from("/usr/share/obdium/data/vpic.sqlite.xz");
+-                if fallback.is_file() {
+-                    fallback
+-                } else {
+-                    xz_path
++            xz_candidates.push(PathBuf::from("/usr/share/obdium/data/vpic.sqlite.xz"));
 +            if let Ok(exe) = std::env::current_exe() {
 +                if let Some(dir) = exe.parent() {
 +                    xz_candidates.push(dir.join("data/vpic.sqlite.xz"));
 +                    // target/release/obdium -> backend/data
 +                    xz_candidates.push(dir.join("../../data/vpic.sqlite.xz"));
-+                }
+                 }
+-            };
 +            }
 +            xz_candidates.push(PathBuf::from("data/vpic.sqlite.xz"));
 +            xz_candidates.push(PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/data/vpic.sqlite.xz")));
  
              spawn(async move {
                  // Detect when the frontend is loaded
-@@ -167,11 +201,17 @@ fn main() {
+@@ -179,21 +204,26 @@
                  listen_send_ports(&window_arc);
                  listen_track_custom_pid(&window_arc);
                  listen_connect_elm(&window_arc);
@@ -1865,12 +1878,31 @@ index 5f54649c..2832868d 100644
                  sleep(Duration::from_secs(1));
  
 -                // load vpic database
--                let _ = try_load_vpic_database(&window_arc, db_path, xz_path);
+-                if let Err(err) = try_load_vpic_database(
+-                    &window_arc,
+-                    db_path.clone(),
+-                    xz_path.clone(),
+-                ) {
+-                    eprintln!(
+-                        "[LOAD_VPIC_DATABASE] {} -> {}: {err}",
+-                        xz_path.display(),
+-                        db_path.display()
+-                    );
+-                }
 +                // load vpic database on its own thread: unpacking takes
 +                // minutes and must not tie up the async runtime
 +                let window_vpic = Arc::clone(&window_arc);
 +                std::thread::spawn(move || {
-+                    let _ = try_load_vpic_database(&window_vpic, db_path, xz_candidates);
++                    if let Err(err) = try_load_vpic_database(
++                        &window_vpic,
++                        db_path.clone(),
++                        xz_candidates,
++                    ) {
++                        eprintln!(
++                            "[LOAD_VPIC_DATABASE] {}: {err}",
++                            db_path.display()
++                        );
++                    }
 +                });
              });
  
