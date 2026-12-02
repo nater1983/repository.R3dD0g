@@ -18,8 +18,10 @@ make install \
   X11LIB=/usr/lib${LIBDIRSUFFIX}/X11 \
   DESTDIR=$PKG
 
-  gcc $CWD/pre-install/dwm/dwm-setstatus.c -lX11 -o dwm-setstatus
-  install -vDm 0755 $CWD/pre-install/dwm/dwm-setstatus -t $PKG/usr/bin
+gcc "$CWD/pre-install/dwm/dwm-setstatus.c" -lX11 \
+  -o "$CWD/pre-install/dwm/dwm-setstatus"
+
+install -vDm 0755 "$CWD/pre-install/dwm/dwm-setstatus" -t "$PKG/usr/bin"
   
   tar xvf $CWD/pre-install/dwm/dwmblocks.tar.gz
   cd dwmblocks
