@@ -1,0 +1,35 @@
+Subject: [PATCH] obd: log original transport errors before disconnecting
+
+Apply after the AI/vPIC patch and backports 01-04. Diagnostic only;
+no change to timeout, Bluetooth, scan logic or transport policy.
+Optional OBDIUM_TRACE_TRANSPORT=1 logs outgoing adapter commands.
+
+diff --git a/backend/src/obd.rs b/backend/src/obd.rs
+--- a/backend/src/obd.rs
++++ b/backend/src/obd.rs
+@@ -701,6 +701,9 @@
+         }
+         let start = std::time::Instant::now();
+         let stream = self.connection.as_mut().ok_or(Error::NoConnection)?;
++        if std::env::var_os("OBDIUM_TRACE_TRANSPORT").is_some() {
++            eprintln!("[OBDIUM TRANSPORT] TX {:?}", String::from_utf8_lossy(&cmd));
++        }
+         cmd.push(b'\r');
+         let result = (|| -> Result<(), Error> {
+             // RfcommPort clamps this to its existing two-second minimum.
+@@ -733,6 +736,7 @@
+             }
+             Err(error) => {
+                 // The command may have been partially transmitted. Do not retry.
++                eprintln!("[OBDIUM TRANSPORT] write/setup failed after {:?}: {error}; disconnecting", start.elapsed());
+                 self.disconnect();
+                 Err(error)
+             }
+@@ -944,6 +948,7 @@
+             Ok(response) => response,
+             Err(error) => {
+                 // No trusted prompt boundary: the next reply could be stale.
++                eprintln!("[OBDIUM TRANSPORT] receive failed after {:?}: {error}; disconnecting", start.elapsed());
+                 self.disconnect();
+                 return Err(error);
+             }
