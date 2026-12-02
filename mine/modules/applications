@@ -20,4 +20,3 @@ efibootmgr-gui
 cargo-audit
 mmc-utils
 debmirror
-obdium
