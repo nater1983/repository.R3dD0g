@@ -42,3 +42,23 @@
              });
 
              Ok(())
+
+diff --git a/backend/src/lib.rs b/backend/src/lib.rs
+--- a/backend/src/lib.rs
++++ b/backend/src/lib.rs
+@@ -18,7 +18,15 @@
+ pub use pid::*;
+ pub use response::*;
+ 
++// Slackware installs read-only application data under /usr/share/obdium.
++#[cfg(target_os = "linux")]
++const CODE_DESC_DB_PATH: &str = "/usr/share/obdium/data/code-descriptions.sqlite";
++#[cfg(target_os = "linux")]
++const MODE22_PIDS_DB_PATH: &str = "/usr/share/obdium/data/model-pids.sqlite";
++
++#[cfg(not(target_os = "linux"))]
+ const CODE_DESC_DB_PATH: &str = "./data/code-descriptions.sqlite";
++#[cfg(not(target_os = "linux"))]
+ const MODE22_PIDS_DB_PATH: &str = "./data/model-pids.sqlite";
+ 
+ /// Whether or not to pause OBD threads
