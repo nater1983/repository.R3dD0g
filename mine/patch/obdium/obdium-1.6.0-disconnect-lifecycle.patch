@@ -1,0 +1,546 @@
+Subject: [PATCH] OBDium 1.6.0: fix disconnect lifecycle
+
+Apply after the OBDium 1.6.0 AI/Bluetooth patch (either vPIC variant).
+
+diff --git a/backend/src/bridge/events.rs b/backend/src/bridge/events.rs
+--- a/backend/src/bridge/events.rs
++++ b/backend/src/bridge/events.rs
+@@ -53,9 +53,9 @@
+     PAUSE_OBD_COUNT.fetch_sub(1, Ordering::Relaxed);
+     println!("Supported pids: {supported_pids_info:?}");
+ 
+-    window.listen("get-pids", move |_| {
++    for_connection(window.listen("get-pids", move |_| {
+         let _ = window_arc.emit("update-pids", &supported_pids_info);
+-    });
++    }));
+ }
+ 
+ pub fn listen_track_custom_pid(window: &Arc<WebviewWindow>) {
+@@ -267,9 +267,45 @@
++
++static DISCONNECTING: AtomicBool = AtomicBool::new(false);
++
++pub(crate) fn disconnect_pending() -> bool {
++    DISCONNECTING.load(Ordering::Acquire)
++}
++
++fn is_current_connection(obd: &Arc<Mutex<OBD>>) -> bool {
++    ACTIVE_OBD.lock().unwrap().as_ref().is_some_and(|active| Arc::ptr_eq(active, obd))
++}
++
++// Called with the connection's OBD lock held. Keep the active Arc registered
++// until cleanup finishes; a stale worker must never clean up a newer session.
++fn finish_disconnect(window: &Arc<WebviewWindow>, connection: &Arc<Mutex<OBD>>, obd: &mut OBD, message: &str) {
++    if !is_current_connection(connection) {
++        return;
++    }
++    obd.disconnect();
++    obdium::explain::forget();
++    unlisten_events(window);
++    *ACTIVE_OBD.lock().unwrap() = None;
++    do_send_connection_status(window, obd, message.to_string(), false);
++}
++
++struct DisconnectGuard;
++impl Drop for DisconnectGuard {
++    fn drop(&mut self) {
++        PAUSE_OBD_COUNT.fetch_sub(1, Ordering::Relaxed);
++        DISCONNECTING.store(false, Ordering::Release);
++    }
++}
+ 
+ pub fn listen_connect_elm(window: &Arc<WebviewWindow>) {
++    // App-lifetime handler: do not put it in CONNECTION_LISTENERS.
++    listen_disconnect_elm(window);
+     let window_arc = Arc::new(window.clone());
+     let window_clone = Arc::clone(&window_arc);
+ 
+     window_clone.listen("connect-elm", move |event| {
++        if ACTIVE_OBD.lock().unwrap().is_some() {
++            return;
++        }
+         let payload = event.payload();
+         let connect_payload: ConnectPaylod = match serde_json::from_str(payload) {
+             Ok(p) => p,
+@@ -299,10 +335,28 @@
+                 *active = Some(Arc::clone(&obd));
+             }
+ 
+-            // Usually called once
++            listen_set_unit_preferences(&window_arc, &obd);
++            listen_send_connection_status(&window_arc, &obd);
++            listen_change_obd_settings(&window_arc, &obd);
++            listen_send_pids(&window_arc, &obd);
++            listen_send_readiness_test(&window_arc, &obd);
++            listen_send_dtcs(&window_arc, &obd);
++            listen_clear_dtcs(&window_arc, &obd);
++            listen_run_user_command(&window_arc);
++
++            {
++                let obd = obd.lock().unwrap();
++                let band = obd.serial_port_baud_rate().unwrap_or_default();
++                let port = obd.serial_port_name().unwrap_or_default();
++                let message = if obdium::bluetooth::is_bluetooth_port(&port) {
++                    format!("Connected to {port}")
++                } else {
++                    format!("Connected to port {port} on {band} baud")
++                };
++                do_send_connection_status(&window_arc, &obd, message, true);
++            }
++
+             do_send_vehicle_details(&window_arc, &obd);
+-
+-            // Live tracking data
+             track_data(&window_arc, &obd);
+ 
+             // spawn thread to keep checking if obd disconnects
+@@ -312,18 +366,15 @@
+                 let mut was_responding = true;
+                 loop {
+                     sleep(Duration::from_secs(1)).await;
++                    if !is_current_connection(&obd_clone) {
++                        break;
++                    }
+                     let mut obd = obd_clone.lock().unwrap();
++                    if !is_current_connection(&obd_clone) {
++                        break;
++                    }
+                     if !obd.is_connected() {
+-                        do_send_connection_status(
+-                            &window_arc_clone,
+-                            &obd,
+-                            "Connection dropped".to_string(),
+-                            false,
+-                        );
+-                        let mut active = ACTIVE_OBD.lock().unwrap();
+-                        *active = None;
+-                        drop(obd);
+-                        unlisten_events(&window_arc_clone);
++                        finish_disconnect(&window_arc_clone, &obd_clone, &mut obd, "Connection dropped");
+                         break;
+                     }
+ 
+@@ -334,6 +385,10 @@
+                         continue;
+                     }
+                     let responding = obd.check_vehicle_responding(Duration::from_secs(4));
++                    if !obd.is_connected() {
++                        finish_disconnect(&window_arc_clone, &obd_clone, &mut obd, "Connection dropped");
++                        break;
++                    }
+                     if responding != was_responding {
+                         was_responding = responding;
+                         let message = if responding {
+@@ -346,53 +401,32 @@
+                 }
+             });
+ 
+-            listen_disconnect_elm(&window_arc);
+-
+-            listen_set_unit_preferences(&window_arc, &obd);
+-            listen_send_connection_status(&window_arc, &obd);
+-            listen_change_obd_settings(&window_arc, &obd);
+-
+-            listen_send_pids(&window_arc, &obd);
+-            listen_send_readiness_test(&window_arc, &obd);
+-            listen_send_dtcs(&window_arc, &obd);
+-            listen_clear_dtcs(&window_arc, &obd);
+-
+-            listen_run_user_command(&window_arc);
+         }
+     });
+ }
+ 
+ pub fn listen_disconnect_elm(window: &Arc<WebviewWindow>) {
+-    let window_arc_for_listen = Arc::clone(window);
+-    for_connection(window_arc_for_listen.listen("disconnect-elm", {
+-        let window_arc_for_listen = Arc::clone(&window_arc_for_listen);
+-        move |_| {
+-            PAUSE_OBD_COUNT.fetch_add(1, Ordering::Relaxed);
+-            std::thread::sleep(Duration::from_millis(50));
+-
+-            let maybe_obd = {
+-                let mut active = ACTIVE_OBD.lock().unwrap();
+-                active.take()
+-            };
+-
+-            if let Some(obd_arc) = maybe_obd {
+-                if let Ok(mut obd) = obd_arc.lock() {
+-                    do_send_connection_status(
+-                        &window_arc_for_listen,
+-                        &obd,
+-                        "Connection dropped".to_string(),
+-                        false,
+-                    );
+-                    obd.disconnect();
+-                    obdium::explain::forget();
+-                }
+-
+-                unlisten_events(&window_arc_for_listen);
++    let window_arc = Arc::clone(window);
++    window.listen("disconnect-elm", move |_| {
++        if DISCONNECTING.swap(true, Ordering::AcqRel) {
++            return;
++        }
++        // Pause before waiting for the adapter, so polling cannot queue more work.
++        PAUSE_OBD_COUNT.fetch_add(1, Ordering::Relaxed);
++        let guard = DisconnectGuard;
++        let connection = ACTIVE_OBD.lock().unwrap().clone();
++        let window = Arc::clone(&window_arc);
++        // Serial I/O is blocking. Never wait for the OBD mutex in this callback.
++        std::thread::spawn(move || {
++            let _guard = guard;
++            if let Some(connection) = connection {
++                let mut obd = connection.lock().unwrap_or_else(|p| p.into_inner());
++                finish_disconnect(&window, &connection, &mut obd, "Disconnected from ELM327");
++            } else if ACTIVE_OBD.lock().unwrap().is_none() {
++                do_send_connection_status(&window, &OBD::default(), "Already disconnected".into(), false);
+             }
+-
+-            PAUSE_OBD_COUNT.fetch_sub(1, Ordering::Relaxed);
+-        }
+-    }));
++        });
++    });
+ }
+ 
+ pub fn listen_change_obd_settings(window: &Arc<WebviewWindow>, obd: &Arc<Mutex<OBD>>) {
+@@ -576,7 +610,12 @@
+     spawn(async move {
+         PAUSE_OBD_COUNT.fetch_add(1, Ordering::Relaxed);
+         std::thread::sleep(Duration::from_millis(4000));
++        let connection = Arc::clone(&obd);
+         let mut obd = obd.lock().unwrap();
++        if !is_current_connection(&connection) || !obd.is_connected() || DISCONNECTING.load(Ordering::Acquire) {
++            PAUSE_OBD_COUNT.fetch_sub(1, Ordering::Relaxed);
++            return;
++        }
+ 
+         // send the vin and vehicle details to the frontend
+         match obd.get_vin() {
+diff --git a/backend/src/main.rs b/backend/src/main.rs
+--- a/backend/src/main.rs
++++ b/backend/src/main.rs
+@@ -127,19 +127,8 @@
+     let mut obd = OBD::new();
+ 
+     match obd.connect(&port, baud_rate, protocol) {
+-        Ok(()) => {
+-            let band = obd.serial_port_baud_rate().unwrap_or_default();
+-            let port = obd.serial_port_name().unwrap_or_default();
+-
+-            let message = if obdium::bluetooth::is_bluetooth_port(&port) {
+-                format!("Connected to {port}")
+-            } else {
+-                format!("Connected to port {port} on {band} baud")
+-            };
+-            do_send_connection_status(window, &obd, message, true);
+-
+-            Some(obd)
+-        }
++        // The caller registers the connection and its listeners before publishing success.
++        Ok(()) => Some(obd),
+         Err(error) => {
+             do_send_connection_status(
+                 window,
+diff --git a/frontend/scripts/features.js b/frontend/scripts/features.js
+--- a/frontend/scripts/features.js
++++ b/frontend/scripts/features.js
+@@ -28,8 +28,22 @@
+ }
+ 
+ export async function disconnectElm() {
++  if (!window.connected || window.disconnectPending) return;
++  window.disconnectPending = true;
+   connectButton.disabled = true;
+-  emit("disconnect-elm");
++  disconnectButton.disabled = true;
++  const status = document.getElementById("connection-details");
++  status.textContent = "DISCONNECTING…";
++  try {
++    // The connection-status event, not emit completion, confirms port closure.
++    await emit("disconnect-elm");
++  } catch (error) {
++    window.disconnectPending = false;
++    connectButton.disabled = !!window.connected;
++    disconnectButton.disabled = !window.connected;
++    if (window.connected) status.textContent = "DISCONNECT REQUEST FAILED — TRY AGAIN";
++    console.error("Failed to send disconnect request", error);
++  }
+ }
+ 
+ export function clearObdView() {
+diff --git a/frontend/scripts/events.js b/frontend/scripts/events.js
+--- a/frontend/scripts/events.js
++++ b/frontend/scripts/events.js
+@@ -147,5 +147,7 @@
+   }
+ }
++
++let connectionEpoch = 0;
+ 
+ listen("connection-status", async (event) => {
+   const protocolDropdown = document.getElementById("protocol-menu");
+@@ -153,12 +155,14 @@
+   const status = document.getElementById("connection-details");
+ 
+   if (event.payload.connected) {
++    if (window.disconnectPending) return;
+     if (window.connected) {
+       // Already connected: this is the vehicle starting or stopping to answer.
+       showVehicleState(event.payload, true);
+       return;
+     }
+ 
++    const epoch = ++connectionEpoch;
+     const serialPort = event.payload.serialPort;
+     const baudRate = event.payload.baudRate;
+     const protocol = event.payload.protocol;
+@@ -204,18 +208,16 @@
+       updateUnitConversionDropdowns();
+     }
+ 
+-    if (serialPort === "DEMO MODE") {
+-      await new Promise((r) => setTimeout(r, 15000));
+-      emit("get-pids");
+-      await new Promise((r) => setTimeout(r, 2000));
+-      emit("get-readiness-tests");
+-    } else {
+-      await new Promise((r) => setTimeout(r, 7000));
+-      emit("get-pids");
+-      await new Promise((r) => setTimeout(r, 2000));
+-      emit("get-readiness-tests");
+-    }
++    const stillCurrent = () => window.connected && !window.disconnectPending && epoch === connectionEpoch;
++    await new Promise((r) => setTimeout(r, serialPort === "DEMO MODE" ? 15000 : 7000));
++    if (!stillCurrent()) return;
++    emit("get-pids");
++    await new Promise((r) => setTimeout(r, 2000));
++    if (!stillCurrent()) return;
++    emit("get-readiness-tests");
+   } else {
++    ++connectionEpoch;
++    window.disconnectPending = false;
+     if (!window.connected) {
+       // A connect attempt failed. Say why, and let the user try again
+       // (CONNECT is disabled while an attempt is in progress).
+diff --git a/backend/src/stats.rs b/backend/src/stats.rs
+--- a/backend/src/stats.rs
++++ b/backend/src/stats.rs
+@@ -55,6 +55,9 @@
+             if !obd.is_connected() {
+                 break;
+             }
++            if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                continue;
++            }
+ 
+             let rpm = obd.rpm();
+             let turbocharger_rpm = obd.turbocharger_rpm();
+@@ -101,6 +104,9 @@
+                         if !obd.is_connected() {
+                             break;
+                         }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+ 
+                         (
+                             obd.maf_air_flow_rate(),
+@@ -130,6 +136,12 @@
+                         fuel_rail_gauge_pressure,
+                     ) = {
+                         let mut obd = obd.lock().unwrap();
++                        if !obd.is_connected() {
++                            break;
++                        }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+                         (
+                             obd.engine_load(),
+                             obd.reference_engine_torque(),
+@@ -157,6 +169,12 @@
+                         boost_guage_pressure,
+                     ) = {
+                         let mut obd = obd.lock().unwrap();
++                        if !obd.is_connected() {
++                            break;
++                        }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+                         (
+                             obd.cylinder_fuel_rate(),
+                             obd.max_air_flow_rate_from_maf(),
+@@ -183,6 +201,12 @@
+                         accel_pedal_d,
+                     ) = {
+                         let mut obd = obd.lock().unwrap();
++                        if !obd.is_connected() {
++                            break;
++                        }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+                         (
+                             obd.throttle_position(),
+                             obd.relative_throttle_pos(),
+@@ -205,6 +229,12 @@
+                     // Cycle 5
+                     let (acc_pedal_pos_e, acc_pedal_pos_f, engine_torque_data) = {
+                         let mut obd = obd.lock().unwrap();
++                        if !obd.is_connected() {
++                            break;
++                        }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+                         (
+                             obd.acc_pedal_position_e(),
+                             obd.acc_pedal_position_f(),
+@@ -249,6 +279,9 @@
+                         if !obd.is_connected() {
+                             break;
+                         }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+                         (
+                             obd.short_term_fuel_trim(&BankNumber::Bank1),
+                             obd.intake_air_temp(),
+@@ -265,6 +298,12 @@
+                 1 => {
+                     let stft_bank_2 = {
+                         let mut obd = obd.lock().unwrap();
++                        if !obd.is_connected() {
++                            break;
++                        }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+                         obd.short_term_fuel_trim(&BankNumber::Bank2)
+                     };
+ 
+@@ -308,6 +347,9 @@
+                         if !obd.is_connected() {
+                             break;
+                         }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+                         (
+                             obd.long_term_fuel_trim(&BankNumber::Bank1),
+                             obd.long_term_fuel_trim(&BankNumber::Bank2),
+@@ -342,6 +384,12 @@
+                         catalyst_temp_b2_s2,
+                     ) = {
+                         let mut obd = obd.lock().unwrap();
++                        if !obd.is_connected() {
++                            break;
++                        }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+                         (
+                             obd.commanded_egr(),
+                             obd.egr_error(),
+@@ -370,6 +418,12 @@
+                         fuel_injection_timing,
+                     ) = {
+                         let mut obd = obd.lock().unwrap();
++                        if !obd.is_connected() {
++                            break;
++                        }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+                         (
+                             obd.abs_barometric_pressure(),
+                             obd.ambient_air_temp(),
+@@ -397,6 +451,12 @@
+                         engine_runtime,
+                     ) = {
+                         let mut obd = obd.lock().unwrap();
++                        if !obd.is_connected() {
++                            break;
++                        }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+                         (
+                             obd.commanded_evap_purge(),
+                             obd.evap_system_vapor_pressure(),
+@@ -440,6 +500,9 @@
+                         if !obd.is_connected() {
+                             break;
+                         }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+                         (
+                             obd.read_oxygen_sensor(&SensorNumber::Sensor1),
+                             obd.read_oxygen_sensor(&SensorNumber::Sensor2),
+@@ -468,6 +531,12 @@
+                         o2_sensor_af_ratio_4,
+                     ) = {
+                         let mut obd = obd.lock().unwrap();
++                        if !obd.is_connected() {
++                            break;
++                        }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+                         (
+                             obd.read_oxygen_sensor_abcd(&SensorNumber::Sensor1),
+                             obd.read_oxygen_sensor_abcd(&SensorNumber::Sensor2),
+@@ -491,6 +560,12 @@
+                 2 => {
+                     let (o2_sensor_5, o2_sensor_6, o2_sensor_7, o2_sensor_8) = {
+                         let mut obd = obd.lock().unwrap();
++                        if !obd.is_connected() {
++                            break;
++                        }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+                         (
+                             obd.read_oxygen_sensor(&SensorNumber::Sensor5),
+                             obd.read_oxygen_sensor(&SensorNumber::Sensor6),
+@@ -519,6 +594,12 @@
+                         o2_sensor_af_ratio_8,
+                     ) = {
+                         let mut obd = obd.lock().unwrap();
++                        if !obd.is_connected() {
++                            break;
++                        }
++                        if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                            continue;
++                        }
+                         (
+                             obd.read_oxygen_sensor_abcd(&SensorNumber::Sensor5),
+                             obd.read_oxygen_sensor_abcd(&SensorNumber::Sensor6),
+@@ -558,6 +639,12 @@
+ 
+             {
+                 let mut obd = obd.lock().unwrap();
++                if !obd.is_connected() {
++                    break;
++                }
++                if PAUSE_OBD_COUNT.load(Ordering::Relaxed) > 0 {
++                    continue;
++                }
+                 let pids = CUSTOM_PIDS_TRACKED.lock().unwrap();
+                 for (_, pid) in pids.iter() {
+                     let response = obd.query(Command::new_arb(&pid.command));
+@@ -578,6 +665,9 @@
+     let obd = Arc::clone(obd);
+     spawn(async move {
+         let mut obd = obd.lock().unwrap();
++        if !obd.is_connected() || crate::bridge::events::disconnect_pending() {
++            return;
++        }
+         let warm_ups = obd.warm_ups_since_codes_cleared();
+         let dist_since = obd.distance_traveled_since_codes_cleared();
+         let dist_with = obd.distance_traveled_with_mil();
