@@ -1,4 +1,7 @@
 tar xvf "$CWD/post-install/dwm/dwm-apps.tar.gz" -C "$CWD/post-install/dwm/"
+if [ "$ARCH" = "x86_64" ]; then
+install -vDm 0755 $CWD/post-install/dwm/dwmbatt -t $PKG/usr/bin
+fi
 install -vDm 0755 $CWD/post-install/dwm/dwmcpu -t $PKG/usr/bin
 install -vDm 0755 $CWD/post-install/dwm/dwmmemory -t $PKG/usr/bin
 install -vDm 0755 $CWD/post-install/dwm/dwmnet -t $PKG/usr/bin
