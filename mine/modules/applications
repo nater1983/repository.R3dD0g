@@ -20,3 +20,4 @@ efibootmgr-gui
 cargo-audit
 mmc-utils
 debmirror
+libj2534_openport2
