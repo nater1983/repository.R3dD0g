@@ -1,0 +1,1 @@
+patch -Np1 -i $CWD/patch/libj2534_openport2/libj2534_openport2-can-filter.patch || { touch ${SLACK_MINE_BUILD_DIR}/${PKGNAME}.failed ; continue ; }
