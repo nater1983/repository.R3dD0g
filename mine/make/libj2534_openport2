@@ -1,0 +1,15 @@
+make CC="${CC:-gcc}" CFLAGS="$SLKCFLAGS -Wall -Wextra -pthread -Wno-format-truncation" \
+  libj2534_openport2.so test_op2
+
+install -Dm755 libj2534_openport2.so "$PKG/usr/lib${LIBDIRSUFFIX}/libj2534_openport2.so"
+install -Dm644 j2534.h "$PKG/usr/include/j2534.h"
+install -Dm755 test_op2 "$PKG/usr/bin/openport2-test"
+
+# Do not use upstream make install: it writes directly into ~/.passthru.
+install -d -m755 "$PKG/usr/share/passthru"
+sed "s|~/.passthru/libj2534_openport2.so|/usr/lib${LIBDIRSUFFIX}/libj2534_openport2.so|g" \
+  openport2.json > "$PKG/usr/share/passthru/openport2.json"
+chmod 644 "$PKG/usr/share/passthru/openport2.json"
+
+strip --strip-unneeded "$PKG/usr/lib${LIBDIRSUFFIX}/libj2534_openport2.so"
+strip --strip-unneeded "$PKG/usr/bin/openport2-test"
