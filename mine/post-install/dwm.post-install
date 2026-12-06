@@ -3,6 +3,16 @@ if [ "$ARCH" = "x86_64" ]; then
 install -vDm 0755 $CWD/post-install/dwm/dwmbatt -t $PKG/usr/bin
 fi
 install -vDm 0755 $CWD/post-install/dwm/dwmcpu -t $PKG/usr/bin
+
+case "$ARCH" in
+  aarch64)
+    sed -i -e 's|/cpu_thermal/ && /temp1:/ {print \$2; found=1; exit}|/^cpu_thermal/ {s=1} s \&\& /temp1:/ {print $2; found=1; exit}|' -e '/\/temp1:\/ && !found/d' $PKG/usr/bin/dwmcpu
+    ;;
+  x86_64)
+    sed -i 's|/Package id 0/ {print \$3;|/Package id 0/ {print $4;|' $PKG/usr/bin/dwmcpu
+    ;;
+esac
+
 install -vDm 0755 $CWD/post-install/dwm/dwmmemory -t $PKG/usr/bin
 install -vDm 0755 $CWD/post-install/dwm/dwmnet -t $PKG/usr/bin
 install -vDm 0755 $CWD/post-install/dwm/dwmdisk -t $PKG/usr/bin
