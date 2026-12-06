@@ -13,6 +13,11 @@ case "$ARCH" in
     ;;
 esac
 
+sed -i \
+  -e '/^printf /i case "$temp" in N/A) ;; *) temp="$(printf %s "$temp" | tr -cd "0-9.+-")°C" ;; esac' \
+  -e '/^printf /c printf "🌡 %s\\n" "$temp"' \
+  $PKG/usr/bin/dwmcpu
+
 install -vDm 0755 $CWD/post-install/dwm/dwmmemory -t $PKG/usr/bin
 install -vDm 0755 $CWD/post-install/dwm/dwmnet -t $PKG/usr/bin
 install -vDm 0755 $CWD/post-install/dwm/dwmdisk -t $PKG/usr/bin
