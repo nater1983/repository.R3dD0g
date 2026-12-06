@@ -18,6 +18,11 @@ make install \
   X11LIB=/usr/lib${LIBDIRSUFFIX}/X11 \
   DESTDIR=$PKG
 
+gcc "$CWD/pre-install/dwm/dwm-localed.c" -ldbus-1 \
+  -o "$CWD/pre-install/dwm/dwm-localed"
+
+install -vDm 0755 "$CWD/pre-install/dwm/dwm-localed" -t "$PKG/usr/bin"
+
 gcc "$CWD/pre-install/dwm/dwm-setstatus.c" -lX11 \
   -o "$CWD/pre-install/dwm/dwm-setstatus"
 
