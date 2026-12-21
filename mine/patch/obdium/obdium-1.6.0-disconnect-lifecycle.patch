@@ -325,6 +325,13 @@ diff --git a/frontend/scripts/events.js b/frontend/scripts/events.js
      if (!window.connected) {
        // A connect attempt failed. Say why, and let the user try again
        // (CONNECT is disabled while an attempt is in progress).
+@@ -235,6 +235,7 @@ listen("connection-status", async (event) => {
+     connectionIcon.src = "/assets/icons/not-connected.png";
+     connectionIcon.classList.remove("vehicle-quiet");
+     window.connected = false;
++    clearObdView();
++    window.connectionPort = null;
+     recordResponses.disabled = true;
 diff --git a/backend/src/stats.rs b/backend/src/stats.rs
 --- a/backend/src/stats.rs
 +++ b/backend/src/stats.rs
