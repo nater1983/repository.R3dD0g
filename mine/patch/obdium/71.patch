@@ -87,11 +87,3 @@ index 8ec7c698..1d3b829e 100644
  } from "./features.js";
  import {
    saveConnectionConfig,
-@@ -234,6 +235,7 @@ listen("connection-status", async (event) => {
-     connectionIcon.src = "/assets/icons/not-connected.png";
-     connectionIcon.classList.remove("vehicle-quiet");
-     window.connected = false;
-+    clearObdView();
-     recordResponses.disabled = true;
-     replayResponses.disabled = true;
-     connectButton.disabled = false;
