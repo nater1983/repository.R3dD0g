@@ -332,7 +332,7 @@ diff --git a/frontend/scripts/events.js b/frontend/scripts/events.js
 +    clearObdView();
 +    window.connectionPort = null;
      recordResponses.disabled = true;
-     
+
 diff --git a/backend/src/stats.rs b/backend/src/stats.rs
 --- a/backend/src/stats.rs
 +++ b/backend/src/stats.rs
