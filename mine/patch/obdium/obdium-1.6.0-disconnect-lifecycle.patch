@@ -325,12 +325,20 @@ diff --git a/frontend/scripts/events.js b/frontend/scripts/events.js
      if (!window.connected) {
        // A connect attempt failed. Say why, and let the user try again
        // (CONNECT is disabled while an attempt is in progress).
-@@ -235,7 +235,8 @@ listen("connection-status", async (event) => {
+@@ -235,7 +235,15 @@ listen("connection-status", async (event) => {
      connectionIcon.src = "/assets/icons/not-connected.png";
      connectionIcon.classList.remove("vehicle-quiet");
      window.connected = false;
 +    clearObdView();
      window.connectionPort = null;
++
++    // Clear vehicle identification and any decoded VIN details on disconnect.
++    document.querySelector(".car-model").textContent = "UNAVAILABLE";
++    document.querySelector(".vin").textContent = "VIN: ?????????????????";
++    document.getElementById("vin-container").innerHTML = "";
++    document.getElementById("vin-export").disabled = true;
++    document.querySelector(".vin-input").value = "";
++
      recordResponses.disabled = true;
      replayResponses.disabled = true;
      connectButton.disabled = false;
