@@ -339,9 +339,6 @@ diff --git a/frontend/scripts/events.js b/frontend/scripts/events.js
 +    document.getElementById("vin-export").disabled = true;
 +    document.querySelector(".vin-input").value = "";
 +
-     recordResponses.disabled = true;
-     replayResponses.disabled = true;
-     connectButton.disabled = false;
 diff --git a/backend/src/stats.rs b/backend/src/stats.rs
 --- a/backend/src/stats.rs
 +++ b/backend/src/stats.rs
