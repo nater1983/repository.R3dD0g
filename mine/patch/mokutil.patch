@@ -1,0 +1,1 @@
+patch -Np1 -i $CWD/patch/mokutil/0003-Fix-OpenSSL-4.0-compatibility.patch || { touch ${SLACK_MINE_BUILD_DIR}/${PKGNAME}.failed ; continue ; }
