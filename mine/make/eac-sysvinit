@@ -31,3 +31,5 @@ Icon=applications-games
 Terminal=false
 Categories=Game;
 EOF
+
+cp -a eac-boot eac-sysvinit $PKG/usr/doc/$PKGNAME-$MODULAR_PACKAGE_VERSION
