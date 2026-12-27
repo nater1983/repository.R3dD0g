@@ -1,0 +1,21 @@
+BASE=/usr/libexec/$PKGNAME
+DOC=$PKG/usr/doc/$PKGNAME-$MODULAR_PACKAGE_VERSION
+
+rm -rf $PKG
+mkdir -p $PKG$BASE/bin $PKG$BASE/lib $PKG/etc/rc.d $PKG/etc/default \
+  $PKG/install $DOC $OUTPUT
+
+install -m 0755 $CWD/$PKGNAME/eac-activate $PKG$BASE/eac-activate
+install -m 0755 $CWD/$PKGNAME/systemctl    $PKG$BASE/bin/systemctl
+install -m 0755 $CWD/$PKGNAME/systemd-run  $PKG$BASE/bin/systemd-run
+install -m 0644 $CWD/$PKGNAME/rc.eac       $PKG/etc/rc.d/rc.eac.new
+install -m 0644 $CWD/$PKGNAME/easyanticheat_eos.conf $PKG/etc/default/easyanticheat_eos.new
+
+# We don't want to allow any contamination to occur with our system.
+# Move hardcoded paths out of /usr/local
+#sed -i "s|/usr/local/libexec/$PRGNAM|$BASE|g" \
+#  $PKG$BASE/eac-activate $PKG$BASE/bin/* \
+#  $PKG/etc/rc.d/rc.eac.new $PKG/etc/default/easyanticheat_eos.new
+
+# Private libsystemd -> elogind, for Epic's programs only
+ln -s /lib64/libelogind.so.0 $PKG$BASE/lib/libsystemd.so.0
