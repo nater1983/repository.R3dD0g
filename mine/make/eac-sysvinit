@@ -5,11 +5,11 @@ rm -rf $PKG
 mkdir -p $PKG$BASE/bin $PKG$BASE/lib $PKG/etc/rc.d $PKG/etc/default \
   $PKG/install $DOC $OUTPUT
 
-install -m 0755 $CWD/$PKGNAME/eac-activate $PKG$BASE/eac-activate
-install -m 0755 $CWD/$PKGNAME/systemctl    $PKG$BASE/bin/systemctl
-install -m 0755 $CWD/$PKGNAME/systemd-run  $PKG$BASE/bin/systemd-run
-install -m 0644 $CWD/$PKGNAME/rc.eac       $PKG/etc/rc.d/rc.eac.new
-install -m 0644 $CWD/$PKGNAME/easyanticheat_eos.conf $PKG/etc/default/easyanticheat_eos.new
+install -m 0755 $PKGNAME/eac-activate $PKG$BASE/eac-activate
+install -m 0755 $PKGNAME/systemctl    $PKG$BASE/bin/systemctl
+install -m 0755 $PKGNAME/systemd-run  $PKG$BASE/bin/systemd-run
+install -m 0644 $PKGNAME/rc.eac       $PKG/etc/rc.d/rc.eac.new
+install -m 0644 $PKGNAME/easyanticheat_eos.conf $PKG/etc/default/easyanticheat_eos.new
 
 # We don't want to allow any contamination to occur with our system.
 # Move hardcoded paths out of /usr/local
