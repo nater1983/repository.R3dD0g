@@ -1,0 +1,3 @@
+mkdir -p $PKG/install
+cat $CWD/slack-desc/${PKGNAME} > $PKG/install/slack-desc
+sed -i "s|\$PKGNAME|$PKGNAME|g;s|\$MODULAR_PACKAGE_VERSION|$MODULAR_PACKAGE_VERSION|g" $PKG/install/slack-desc
