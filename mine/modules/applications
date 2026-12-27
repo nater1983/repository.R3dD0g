@@ -22,3 +22,4 @@ mmc-utils
 debmirror
 libj2534_openport2
 mokutil
+eac-sysvinit
