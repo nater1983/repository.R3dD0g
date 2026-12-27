@@ -3,7 +3,7 @@ DOC=$PKG/usr/doc/$PKGNAME-$MODULAR_PACKAGE_VERSION
 
 rm -rf $PKG
 mkdir -p $PKG$BASE/bin $PKG$BASE/lib $PKG/etc/rc.d $PKG/etc/default \
-  $PKG/install $DOC $OUTPUT
+  $PKG/usr/bin $PKG/install $DOC $OUTPUT
 
 install -m 0755 $PKGNAME/eac-activate $PKG$BASE/eac-activate
 install -m 0755 $PKGNAME/systemctl    $PKG$BASE/bin/systemctl
