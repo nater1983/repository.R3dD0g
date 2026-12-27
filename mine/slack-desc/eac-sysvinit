@@ -13,7 +13,7 @@ eac-sysvinit: without systemd, using private systemctl and systemd-run shims
 eac-sysvinit: and elogind in place of libsystemd.
 eac-sysvinit:
 eac-sysvinit: Enable with: chmod +x /etc/rc.d/rc.eac
-eac-sysvinit: To update or install Easy Anti-Cheat's adapter are in the
+eac-sysvinit: To update or install Easy Anti-Cheat's adapter is in the
 eac-sysvinit: /usr/doc/eac-sysvinit-$VERSION.
 eac-sysvinit:
 eac-sysvinit:
