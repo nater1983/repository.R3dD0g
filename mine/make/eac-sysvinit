@@ -1,4 +1,4 @@
-BASE=/usr/libexec/$PKGNAME
+BASE=/usr/local/libexec/$PKGNAME
 DOC=$PKG/usr/doc/$PKGNAME-$MODULAR_PACKAGE_VERSION
 
 rm -rf $PKG
