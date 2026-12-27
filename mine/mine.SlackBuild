@@ -581,8 +581,8 @@ build_mod_pkg() {
         no_usr_dups
         no_systemd
         mkdir -p $PKG/install
-        if [ -r $CWD/slack-desc/${PKGNAME} ]; then
-          cat $CWD/slack-desc/${PKGNAME} > $PKG/install/slack-desc
+        if [ -f $PKG/install/slack-desc ] || [ -r $CWD/slack-desc/${PKGNAME} ]; then
+          if [ ! -f $PKG/install/slack-desc ]; then cat $CWD/slack-desc/${PKGNAME} > $PKG/install/slack-desc; fi
           if [ -f $CWD/slack-required/${PKGNAME} ]; then cat $CWD/slack-required/${PKGNAME} > $PKG/install/slack-required; fi
           if [ -f $CWD/slack-required/${DOCNAME} ]; then cat $CWD/slack-required/${DOCNAME} > $PKG/install/slack-required; fi
           if [ -f $CWD/slack-suggests/${PKGNAME} ]; then cat $CWD/slack-suggests/${PKGNAME} > $PKG/install/slack-suggests; fi
