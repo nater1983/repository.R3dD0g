@@ -6,7 +6,7 @@ set -e
 PRGNAM=eac-sysvinit
 REPO=https://github.com/nater1983/Gentoo-EAC-v2-Fortnite.git
 BRANCH=${BRANCH:-slackware64-currnet}
-OUTDIR=$(cd $(dirname $0); pwd)
+OUTDIR=${CWD}/src
 FORCE=NO
 CUSTDATE=
 
