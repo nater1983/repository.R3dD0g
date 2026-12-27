@@ -42,7 +42,7 @@ if [ $FORCE = NO ] && [ -f $TARBALL ]; then
   exit 1
 fi
 
-cp -a $PRGNAM $WORK/$NAME
+cp -av * $WORK/$NAME
 cp LICENSE $WORK/$NAME/
 tar -C $WORK -Jcf $TARBALL $NAME
 echo "$TARBALL"
