@@ -10,7 +10,7 @@ install -m 0755 $PKGNAME/systemctl    $PKG$BASE/bin/systemctl
 install -m 0755 $PKGNAME/systemd-run  $PKG$BASE/bin/systemd-run
 install -m 0644 $PKGNAME/rc.eac       $PKG/etc/rc.d/rc.eac.new
 install -m 0644 $PKGNAME/easyanticheat_eos.conf $PKG/etc/default/easyanticheat_eos.new
-install -m 0755 $PKGNAME/fortnite.sh  $PKG/usr/bin/epic-games
+install -m 0755 fortnite.sh  $PKG/usr/bin/epic-games
 
 # We don't want to allow any contamination to occur with our system.
 # Move hardcoded paths out of /usr/local
