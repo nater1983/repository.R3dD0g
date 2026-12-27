@@ -3,6 +3,8 @@
 # Usage: ./fetch-source.sh [-f] [-d date] [-o dir]
 set -e
 
+cd $(dirname $0) ; CWD=$(pwd)
+
 PRGNAM=eac-sysvinit
 REPO=https://github.com/nater1983/Gentoo-EAC-v2-Fortnite.git
 BRANCH=${BRANCH:-slackware64-currnet}
