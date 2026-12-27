@@ -12,8 +12,8 @@ eac-sysvinit: Lets Epic's Easy Anti-Cheat (EOS) install and run on Slackware
 eac-sysvinit: without systemd, using private systemctl and systemd-run shims
 eac-sysvinit: and elogind in place of libsystemd.
 eac-sysvinit:
-eac-sysvinit: Enable with: chmod +x /etc/rc.d/rc.eac
-eac-sysvinit: To update or install Easy Anti-Cheat's adapter it is in the
-eac-sysvinit: /usr/doc/eac-sysvinit-$VERSION.
-eac-sysvinit:
+eac-sysvinit: Before installing Fortnite: chmod +x /etc/rc.d/rc.eac
+eac-sysvinit: (otherwise Epic's installer is told rc.eac is not installed).
+eac-sysvinit: To start it at boot, add the rc.local block from the README.
+eac-sysvinit: Docs: /usr/doc/eac-sysvinit-$MODULAR_PACKAGE_VERSION/
 eac-sysvinit:
